@@ -88,7 +88,7 @@ impl<R: RawFused, T> Fused<R, T> {
             data: UnsafeCell::new(x),
         }
     }
-    unsafe fn make_entry(&self, raw: RawFusedState) -> FusedEntry<R, T> {
+    unsafe fn make_entry(&self, raw: RawFusedState) -> FusedEntry<'_, R, T> {
         match raw {
             RawFusedState::Write => FusedEntry::Write(FusedGuard {
                 fused: Some(self),
@@ -98,19 +98,19 @@ impl<R: RawFused, T> Fused<R, T> {
         }
     }
     /// Attempt to obtain a write lock and block if necessary.
-    pub fn write_checked(&self) -> Result<FusedEntry<R, T>, TryLockError<()>> {
+    pub fn write_checked(&self) -> Result<FusedEntry<'_, R, T>, TryLockError<()>> {
         unsafe { Ok(self.make_entry(self.raw.write_checked()?)) }
     }
     /// Attempt to obtain a write lock and block if necessary. Panics if poisoned or deadlocked.
-    pub fn write(&self) -> FusedEntry<R, T> {
+    pub fn write(&self) -> FusedEntry<'_, R, T> {
         self.write_checked().unwrap()
     }
     /// Attempt to obtain a write lock without blocking.
-    pub fn try_write_checked(&self) -> Result<Option<FusedEntry<R, T>>, TryLockError<()>> {
+    pub fn try_write_checked(&self) -> Result<Option<FusedEntry<'_, R, T>>, TryLockError<()>> {
         unsafe { Ok(self.raw.try_write_checked()?.map(|e| self.make_entry(e))) }
     }
     /// Attempt to obtain a write lock without blocking. Panics if poisoned or deadlocked.
-    pub fn try_write(&self) -> Option<FusedEntry<R, T>> {
+    pub fn try_write(&self) -> Option<FusedEntry<'_, R, T>> {
         self.try_write_checked().unwrap()
     }
     /// If this is writeable, obtain a write lock, apply the modifier, make readable, and then
