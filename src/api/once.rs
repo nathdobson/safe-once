@@ -63,16 +63,16 @@ impl<R: RawFused, T> Once<R, T> {
             }
         }
     }
-    pub fn lock_checked(&self) -> Result<OnceEntry<R, T>, TryLockError<()>> {
+    pub fn lock_checked(&self) -> Result<OnceEntry<'_, R, T>, TryLockError<()>> {
         unsafe { Ok(self.make_entry(self.fused.write_checked()?)) }
     }
-    pub fn lock(&self) -> OnceEntry<R, T> {
+    pub fn lock(&self) -> OnceEntry<'_, R, T> {
         self.lock_checked().unwrap()
     }
-    pub fn try_lock_checked(&self) -> Result<Option<OnceEntry<R, T>>, TryLockError<()>> {
+    pub fn try_lock_checked(&self) -> Result<Option<OnceEntry<'_, R, T>>, TryLockError<()>> {
         unsafe { Ok(self.fused.try_write_checked()?.map(|e| self.make_entry(e))) }
     }
-    pub fn try_lock(&self) -> Option<OnceEntry<R, T>> {
+    pub fn try_lock(&self) -> Option<OnceEntry<'_, R, T>> {
         self.try_lock_checked().unwrap()
     }
     pub fn get_or_init(&self, init: impl FnOnce() -> T) -> &T {
